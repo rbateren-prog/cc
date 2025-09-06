@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology Study Widget</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .mode-selector {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 3px solid #e9ecef;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 20px;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .mode-btn:hover:not(.active) {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .study-area {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .glossary-view {
+            display: grid;
+            gap: 20px;
+        }
+
+        .category {
+            background: #f8f9fa;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .category:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .category-header {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-content {
+            padding: 20px;
+            display: none;
+        }
+
+        .category.expanded .category-content {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .term {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+            transition: all 0.2s ease;
+        }
+
+        .term:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .term-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .term-definition {
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .flashcard-view {
+            text-align: center;
+            display: none;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            margin: 20px auto;
+            max-width: 600px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .flashcard-content {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .flashcard-term {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .flashcard-definition {
+            font-size: 1.2rem;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .flashcard-controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .control-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .next-btn {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(46, 204, 113, 0.3);
+        }
+
+        .flip-btn {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .flip-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(243, 156, 18, 0.3);
+        }
+
+        .quiz-view {
+            display: none;
+            text-align: center;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 700px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .question {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            padding: 15px 25px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .option.correct {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .option.incorrect {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        .score {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .visible {
+            display: block !important;
+        }
+
+        .expand-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .category.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 Biology Study Widget</h1>
+            <p>Master the 7 signs of life, classification, adaptations, and cells!</p>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('glossary')">📚 Glossary</button>
+            <button class="mode-btn" onclick="switchMode('flashcards')">🃏 Flashcards</button>
+            <button class="mode-btn" onclick="switchMode('quiz')">🧠 Quiz</button>
+        </div>
+
+        <div class="study-area">
+            <!-- Glossary View -->
+            <div id="glossary-view" class="glossary-view">
+                <!-- Categories will be populated by JavaScript -->
+            </div>
+
+            <!-- Flashcard View -->
+            <div id="flashcard-view" class="flashcard-view">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="flashcard-progress"></div>
+                </div>
+                <div class="flashcard" id="flashcard" onclick="flipCard()">
+                    <div class="flashcard-content">
+                        <div class="flashcard-term" id="flashcard-term"></div>
+                        <div class="flashcard-definition hidden" id="flashcard-definition"></div>
+                    </div>
+                </div>
+                <div class="flashcard-controls">
+                    <button class="control-btn flip-btn" onclick="flipCard()">Flip Card</button>
+                    <button class="control-btn next-btn" onclick="nextCard()">Next Card</button>
+                </div>
+            </div>
+
+            <!-- Quiz View -->
+            <div id="quiz-view" class="quiz-view">
+                <div class="score" id="quiz-score">Score: 0/0</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="quiz-progress"></div>
+                </div>
+                <div class="question-card">
+                    <div class="question" id="quiz-question"></div>
+                    <div class="options" id="quiz-options"></div>
+                </div>
+                <button class="control-btn next-btn hidden" id="next-question-btn" onclick="nextQuestion()">Next Question</button>
+                <button class="control-btn next-btn" id="restart-quiz-btn" onclick="restartQuiz()" style="display: none;">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Biology terms organized by categories
+        const biologyTerms = {
+            "MRS GREN - The 7 Signs of Life": {
+                "MRS GREN": "A memory trick to remember the 7 signs that tell us something is alive: Movement, Respiration, Sensitivity, Growth, Reproduction, Excretion, Nutrition",
+                "Movement": "The ability to change position or move body parts (like walking, swimming, or even plants growing toward sunlight)",
+                "Respiration": "The process of breaking down food to release energy for the body to use (happens in all living things, even plants)",
+                "Sensitivity": "Being able to detect and respond to changes in the environment (like feeling hot or cold, seeing light, or hearing sounds)",
+                "Growth": "Getting bigger or developing over time (like a puppy growing into a dog or a seed growing into a tree)",
+                "Reproduction": "Making offspring or babies to continue the species (like animals having babies or plants making seeds)",
+                "Excretion": "Getting rid of waste products that the body doesn't need (like going to the toilet or plants releasing oxygen)",
+                "Nutrition": "Taking in food or nutrients needed to stay alive and grow (animals eat food, plants make their own food using sunlight)"
+            },
+            "Classification and Naming": {
+                "Classification": "Sorting living things into groups based on what they have in common (like putting all the dogs together and all the cats together)",
+                "Linnean Classification": "A system created by Carl Linnaeus that sorts all living things into 7 main levels, from biggest groups to smallest groups",
+                "Species": "A group of living things that are so similar they can have babies together (like all golden retrievers belong to the dog species)",
+                "Binomial Naming System": "A way of giving every living thing a two-part scientific name (like humans are called Homo sapiens)",
+                "Genus": "The first part of a scientific name that groups together very similar species (like Homo for humans)",
+                "Dichotomous Key": "A tool that helps identify living things by asking yes/no questions in order (like 'Does it have fur? Yes or No?')",
+                "Branching Key": "A dichotomous key that looks like a tree with branches showing different choices",
+                "Numbered Key": "A dichotomous key that uses numbers to guide you through the identification steps"
+            },
+            "Adaptations": {
+                "Adaptation": "A special feature or behavior that helps a living thing survive in its environment (like a camel's hump storing water in the desert)",
+                "Structural Adaptation": "A body part or physical feature that helps survival (like a bird's wings for flying or a cactus's spines for protection)",
+                "Behavioral Adaptation": "An action or behavior that helps survival (like birds migrating south for winter or nocturnal animals being active at night)",
+                "Physiological Adaptation": "How the body works inside to help survival (like a kangaroo rat's kidneys being super good at saving water)",
+                "Habitat": "The natural home where a living thing lives and gets everything it needs to survive (like a rainforest, desert, or ocean)",
+                "Environment": "All the conditions around a living thing, including temperature, water, food, and other living things",
+                "Indigenous Classification": "Traditional ways that Aboriginal and Torres Strait Islander peoples have grouped and identified Australian plants and animals based on thousands of years of knowledge"
+            },
+            "Cells and Microscopes": {
+                "Cell Theory": "Three main ideas about cells: 1) All living things are made of cells, 2) Cells are the smallest unit of life, 3) All cells come from other cells",
+                "Light Microscope": "A tool that uses light and lenses to make tiny things look much bigger so we can see them",
+                "Wet Mount Slide": "A way to prepare something to look at under a microscope by putting it in water between two pieces of glass",
+                "Plant Cell": "A cell from a plant that has a cell wall, chloroplasts (for making food), and a large space called a vacuole",
+                "Animal Cell": "A cell from an animal that doesn't have a cell wall or chloroplasts, and has smaller vacuoles",
+                "Fungus Cell": "A cell from a fungus (like mushrooms) that has a cell wall but no chloroplasts",
+                "Bacterial Cell": "A very simple cell that doesn't have a nucleus (the control center is not separated by a membrane)",
+                "Cell Magnification": "How much bigger something looks under a microscope compared to its real size"
+            },
+            "Life Processes": {
+                "Photosynthesis": "The process plants use to make their own food using sunlight, water, and carbon dioxide (and they give off oxygen as a bonus!)",
+                "Respiration": "The process all living things use to break down food and release energy (uses oxygen and makes carbon dioxide and water)"
+            }
+        };
+
+        // Current state
+        let currentMode = 'glossary';
+        let flashcardIndex = 0;
+        let isFlipped = false;
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizQuestions = [];
+        let allTerms = [];
+
+        // Initialize the app
+        function init() {
+            // Flatten all terms for flashcards and quiz
+            Object.keys(biologyTerms).forEach(category => {
+                Object.keys(biologyTerms[category]).forEach(term => {
+                    allTerms.push({
+                        term: term,
+                        definition: biologyTerms[category][term],
+                        category: category
+                    });
+                });
+            });
+
+            setupGlossary();
+            setupFlashcards();
+            setupQuiz();
+        }
+
+        // Setup glossary view
+        function setupGlossary() {
+            const glossaryView = document.getElementById('glossary-view');
+            glossaryView.innerHTML = '';
+
+            Object.keys(biologyTerms).forEach(categoryName => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category';
+                
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'category-header';
+                headerDiv.innerHTML = `${categoryName} <span class="expand-icon">▼</span>`;
+                headerDiv.onclick = () => toggleCategory(categoryDiv);
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'category-content';
+
+                Object.keys(biologyTerms[categoryName]).forEach(termName => {
+                    const termDiv = document.createElement('div');
+                    termDiv.className = 'term';
+                    termDiv.innerHTML = `
+                        <div class="term-name">${termName}</div>
+                        <div class="term-definition">${biologyTerms[categoryName][termName]}</div>
+                    `;
+                    contentDiv.appendChild(termDiv);
+                });
+
+                categoryDiv.appendChild(headerDiv);
+                categoryDiv.appendChild(contentDiv);
+                glossaryView.appendChild(categoryDiv);
+            });
+        }
+
+        // Toggle category expansion
+        function toggleCategory(categoryDiv) {
+            categoryDiv.classList.toggle('expanded');
+        }
+
+        // Setup flashcards
+        function setupFlashcards() {
+            if (allTerms.length > 0) {
+                showFlashcard();
+            }
+        }
+
+        // Show current flashcard
+        function showFlashcard() {
+            if (flashcardIndex >= allTerms.length) {
+                flashcardIndex = 0;
+            }
+
+            const term = allTerms[flashcardIndex];
+            document.getElementById('flashcard-term').textContent = term.term;
+            document.getElementById('flashcard-definition').textContent = term.definition;
+            document.getElementById('flashcard-definition').classList.add('hidden');
+            document.getElementById('flashcard-progress').style.width = 
+                `${((flashcardIndex + 1) / allTerms.length) * 100}%`;
+            isFlipped = false;
+        }
+
+        // Flip flashcard
+        function flipCard() {
+            const definition = document.getElementById('flashcard-definition');
+            const term = document.getElementById('flashcard-term');
+            
+            if (!isFlipped) {
+                term.classList.add('hidden');
+                definition.classList.remove('hidden');
+                isFlipped = true;
+            } else {
+                definition.classList.add('hidden');
+                term.classList.remove('hidden');
+                isFlipped = false;
+            }
+        }
+
+        // Next flashcard
+        function nextCard() {
+            flashcardIndex++;
+            showFlashcard();
+        }
+
+        // Setup quiz
+        function setupQuiz() {
+            generateQuizQuestions();
+            showQuizQuestion();
+        }
+
+        // Generate quiz questions
+        function generateQuizQuestions() {
+            quizQuestions = [];
+            
+            // Shuffle terms and take first 10
+            const shuffledTerms = [...allTerms].sort(() => Math.random() - 0.5);
+            const selectedTerms = shuffledTerms.slice(0, Math.min(10, allTerms.length));
+
+            selectedTerms.forEach(correctTerm => {
+                // Get 3 random wrong answers
+                const wrongAnswers = allTerms
+                    .filter(t => t.term !== correctTerm.term)
+                    .sort(() => Math.random() - 0.5)
+                    .slice(0, 3)
+                    .map(t => t.definition);
+
+                const options = [correctTerm.definition, ...wrongAnswers]
+                    .sort(() => Math.random() - 0.5);
+
+                quizQuestions.push({
+                    question: `What is the definition of "${correctTerm.term}"?`,
+                    options: options,
+                    correct: correctTerm.definition
+                });
+            });
+
+            quizIndex = 0;
+            quizScore = 0;
+        }
+
+        // Show current quiz question
+        function showQuizQuestion() {
+            if (quizIndex >= quizQuestions.length) {
+                showQuizResults();
+                return;
+            }
+
+            const question = quizQuestions[quizIndex];
+            document.getElementById('quiz-question').textContent = question.question;
+            document.getElementById('quiz-score').textContent = `Score: ${quizScore}/${quizIndex}`;
+            document.getElementById('quiz-progress').style.width = 
+                `${((quizIndex + 1) / quizQuestions.length) * 100}%`;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach(option => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(optionDiv, option, question.correct);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            document.getElementById('next-question-btn').classList.add('hidden');
+        }
+
+        // Select quiz option
+        function selectOption(optionDiv, selectedAnswer, correctAnswer) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.onclick = null); // Disable further clicks
+
+            if (selectedAnswer === correctAnswer) {
+                optionDiv.classList.add('correct');
+                quizScore++;
+            } else {
+                optionDiv.classList.add('incorrect');
+                // Highlight correct answer
+                options.forEach(opt => {
+                    if (opt.textContent === correctAnswer) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+
+            document.getElementById('next-question-btn').classList.remove('hidden');
+        }
+
+        // Next quiz question
+        function nextQuestion() {
+            quizIndex++;
+            showQuizQuestion();
+        }
+
+        // Show quiz results
+        function showQuizResults() {
+            const percentage = Math.round((quizScore / quizQuestions.length) * 100);
+            document.getElementById('quiz-question').textContent = 
+                `Quiz Complete! You scored ${quizScore}/${quizQuestions.length} (${percentage}%)`;
+            document.getElementById('quiz-options').innerHTML = '';
+            document.getElementById('next-question-btn').style.display = 'none';
+            document.getElementById('restart-quiz-btn').style.display = 'inline-block';
+        }
+
+        // Restart quiz
+        function restartQuiz() {
+            generateQuizQuestions();
+            showQuizQuestion();
+            document.getElementById('restart-quiz-btn').style.display = 'none';
+        }
+
+        // Switch between modes
+        function switchMode(mode) {
+            // Update button states
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Hide all views
+            document.getElementById('glossary-view').style.display = 'none';
+            document.getElementById('flashcard-view').style.display = 'none';
+            document.getElementById('quiz-view').style.display = 'none';
+
+            // Show selected view
+            if (mode === 'glossary') {
+                document.getElementById('glossary-view').style.display = 'grid';
+            } else if (mode === 'flashcards') {
+                document.getElementById('flashcard-view').style.display = 'block';
+                showFlashcard();
+            } else if (mode === 'quiz') {
+                document.getElementById('quiz-view').style.display = 'block';
+                setupQuiz();
+            }
+
+            currentMode = mode;
+        }
+
+        // Initialize when page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
