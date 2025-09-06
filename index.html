@@ -1,0 +1,622 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Adaptive Taxonomy Quiz</title> <style> * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .quiz-container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        max-width: 700px;
+        width: 100%;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .quiz-header {
+        background: linear-gradient(45deg, #2ecc71, #27ae60);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        position: relative;
+    }
+
+    .quiz-header::before {
+        content: '🔬';
+        position: absolute;
+        top: 15px;
+        right: 30px;
+        font-size: 24px;
+        opacity: 0.8;
+    }
+
+    .quiz-header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .quiz-header p {
+        font-size: 16px;
+        opacity: 0.9;
+    }
+
+    .progress-bar {
+        height: 6px;
+        background: #ecf0f1;
+        position: relative;
+        margin: 0;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: #007bff;
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    .quiz-content {
+        padding: 40px;
+    }
+
+    .question-container {
+        margin-bottom: 30px;
+    }
+
+    .question-number {
+        color: #7f8c8d;
+        font-weight: 600;
+        margin-bottom: 15px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .question-text {
+        font-size: 20px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 25px;
+        line-height: 1.5;
+    }
+
+    .track-indicator {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+    }
+
+    .track-basic { background: #e8f8f5; color: #27ae60; }
+    .track-medium { background: #ebf3fd; color: #3498db; }
+    .track-advanced { background: #fdf2e9; color: #e67e22; }
+
+    .options {
+        display: grid;
+        gap: 12px;
+    }
+
+    .option {
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 18px 24px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        font-size: 16px;
+        line-height: 1.4;
+    }
+
+    .option:hover {
+        border-color: #3498db;
+        background: #ebf3fd;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(52, 152, 219, 0.15);
+    }
+
+    .option.selected {
+        background: #3498db;
+        border-color: #2980b9;
+        color: white;
+    }
+
+    .option.correct {
+        background: #2ecc71;
+        border-color: #27ae60;
+        color: white;
+    }
+
+    .option.incorrect {
+        background: #e74c3c;
+        border-color: #c0392b;
+        color: white;
+    }
+
+    .feedback {
+        margin: 20px 0;
+        padding: 20px;
+        border-radius: 12px;
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    .feedback.correct {
+        background: #d5edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+
+    .feedback.incorrect {
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+
+    .next-button {
+        background: linear-gradient(45deg, #3498db, #2980b9);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 25px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 20px;
+        min-width: 120px;
+    }
+
+    .next-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+    }
+
+    .next-button:disabled {
+        background: #95a5a6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .results {
+        text-align: center;
+        padding: 40px;
+    }
+
+    .results h2 {
+        color: #2c3e50;
+        font-size: 28px;
+        margin-bottom: 20px;
+    }
+
+    .score {
+        font-size: 48px;
+        font-weight: bold;
+        color: #3498db;
+        margin: 20px 0;
+    }
+
+    .performance-message {
+        font-size: 18px;
+        color: #7f8c8d;
+        margin: 20px 0;
+        line-height: 1.6;
+    }
+
+    .restart-button {
+        background: linear-gradient(45deg, #2ecc71, #27ae60);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 25px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .restart-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(46, 204, 113, 0.3);
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    @media (max-width: 600px) {
+        .quiz-content {
+            padding: 20px;
+        }
+        
+        .quiz-header {
+            padding: 20px;
+        }
+        
+        .quiz-header h1 {
+            font-size: 24px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+        }
+    }
+</style>
+</head> <body> <div class="quiz-container"> <div class="quiz-header"> <h1>Living Things Classification Quiz</h1> <p>This quiz adapts to your answers - let's explore how scientists organize life!</p> </div>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressBar"></div>
+    </div>
+
+    <div class="quiz-content" id="quizContent">
+        <div class="question-container">
+            <div class="question-number" id="questionNumber">Question 1 of 10</div>
+            <div class="track-indicator hidden" id="trackIndicator"></div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="feedback hidden" id="feedback"></div>
+            <button class="next-button hidden" id="nextButton">Next Question</button>
+        </div>
+    </div>
+
+    <div class="results hidden" id="results">
+        <h2>Quiz Complete!</h2>
+        <div class="score" id="finalScore"></div>
+        <div class="performance-message" id="performanceMessage"></div>
+        <button class="restart-button" onclick="restartQuiz()">Take Quiz Again</button>
+    </div>
+</div>
+
+<script>
+    const questions = {
+        // Entry point
+        q1: {
+            text: "Scientists group living things to help study them. What do we call this system of grouping?",
+            options: [
+                { text: "Evolution", correct: false },
+                { text: "Classification", correct: true },
+                { text: "Investigation", correct: false },
+                { text: "Cooperation", correct: false }
+            ],
+            feedback: {
+                correct: "Excellent! Classification is how scientists organize living things into groups based on their similarities.",
+                incorrect: "Not quite. Classification is the system scientists use to group and organize living things."
+            },
+            track: "entry",
+            nextQuestion: function(correct) {
+                return correct ? "q2a" : "q2b";
+            }
+        },
+        
+        // Advanced track
+        q2a: {
+            text: "Which of these is the LARGEST group that scientists use to classify living things?",
+            options: [
+                { text: "Species", correct: false },
+                { text: "Family", correct: false },
+                { text: "Kingdom", correct: true },
+                { text: "Genus", correct: false }
+            ],
+            feedback: {
+                correct: "Perfect! Kingdom is the largest classification group. Great scientific thinking!",
+                incorrect: "Kingdom is actually the largest group. Think of it like the biggest box that holds all the smaller boxes."
+            },
+            track: "advanced",
+            nextQuestion: function(correct) {
+                return correct ? "q3a" : "q3b";
+            }
+        },
+        
+        // Basic track
+        q2b: {
+            text: "Look at these animals: dog, cat, horse, cow. What do they all have in common that helps scientists group them together?",
+            options: [
+                { text: "They all eat grass", correct: false },
+                { text: "They all have fur and feed milk to their babies", correct: true },
+                { text: "They all live on farms", correct: false },
+                { text: "They all have four legs", correct: false }
+            ],
+            feedback: {
+                correct: "Great observation! These are all mammals - they have fur and feed milk to their babies.",
+                incorrect: "Think about what makes mammals special - they have fur and feed milk to their babies!"
+            },
+            track: "basic",
+            nextQuestion: "q3b"
+        },
+        
+        // Super advanced
+        q3a: {
+            text: "A scientist discovers a new organism. It has a cell wall, makes its own food using sunlight, but doesn't have flowers. Which kingdom does it most likely belong to?",
+            options: [
+                { text: "Animal Kingdom", correct: false },
+                { text: "Plant Kingdom", correct: true },
+                { text: "Fungi Kingdom", correct: false },
+                { text: "Not enough information", correct: false }
+            ],
+            feedback: {
+                correct: "Outstanding! This could be a non-flowering plant like a fern, moss, or algae. Excellent scientific reasoning!",
+                incorrect: "Think about what makes plants unique - they make their own food from sunlight and have cell walls. Not all plants have flowers!"
+            },
+            track: "advanced",
+            nextQuestion: "q4a"
+        },
+        
+        // Medium track
+        q3b: {
+            text: "Which of these would NOT be found in the Animal Kingdom?",
+            options: [
+                { text: "A butterfly", correct: false },
+                { text: "A mushroom", correct: true },
+                { text: "A whale", correct: false },
+                { text: "A spider", correct: false }
+            ],
+            feedback: {
+                correct: "Correct! Mushrooms are fungi, not animals. They can't move around and get their food differently than animals do.",
+                incorrect: "Remember, animals can move and eat other living things. Mushrooms are actually fungi!"
+            },
+            track: "medium",
+            nextQuestion: "q4b"
+        },
+        
+        q4a: {
+            text: "Two organisms have the scientific names Panthera leo and Panthera tigris. What can you conclude?",
+            options: [
+                { text: "They are the exact same species", correct: false },
+                { text: "They belong to the same genus but different species", correct: true },
+                { text: "They are completely unrelated", correct: false },
+                { text: "One is the baby version of the other", correct: false }
+            ],
+            feedback: {
+                correct: "Brilliant! These are lions and tigers - same genus (Panthera) but different species. You understand scientific naming!",
+                incorrect: "Look at the first part (Panthera) - that's the genus. Same genus means they're closely related but different species."
+            },
+            track: "advanced",
+            nextQuestion: "q5a"
+        },
+        
+        q4b: {
+            text: "Why do scientists use two-part scientific names like Homo sapiens instead of just common names like 'human'?",
+            options: [
+                { text: "Scientific names sound cooler", correct: false },
+                { text: "Common names can be different in different languages and places", correct: true },
+                { text: "Scientific names are shorter", correct: false },
+                { text: "Only scientists are allowed to use scientific names", correct: false }
+            ],
+            feedback: {
+                correct: "Exactly right! Scientific names are the same worldwide, while common names change between languages and regions.",
+                incorrect: "Think about it - a 'dog' in English might be called something completely different in another language!"
+            },
+            track: "medium",
+            nextQuestion: "q5b"
+        },
+        
+        q5a: {
+            text: "Scientists recently moved some organisms from one kingdom to another based on DNA evidence. This shows that:",
+            options: [
+                { text: "Classification never changes", correct: false },
+                { text: "Scientists make too many mistakes", correct: false },
+                { text: "Classification systems improve as we learn more", correct: true },
+                { text: "We should stop classifying organisms", correct: false }
+            ],
+            feedback: {
+                correct: "Perfect! Science is always improving as we discover new information. Classification gets better over time!",
+                incorrect: "Science improves over time! New discoveries help us classify living things more accurately."
+            },
+            track: "advanced",
+            nextQuestion: "final1"
+        },
+        
+        q5b: {
+            text: "If you found a new organism that eats dead plants, has no chlorophyll, and reproduces with spores, which kingdom would it belong to?",
+            options: [
+                { text: "Plant Kingdom", correct: false },
+                { text: "Animal Kingdom", correct: false },
+                { text: "Fungi Kingdom", correct: true },
+                { text: "Bacteria Kingdom", correct: false }
+            ],
+            feedback: {
+                correct: "Great deduction! This describes fungi perfectly - they eat dead things, don't make their own food, and use spores.",
+                incorrect: "Think mushrooms! They eat dead things, can't make their own food, and reproduce with spores - that's fungi!"
+            },
+            track: "medium",
+            nextQuestion: "final2"
+        },
+        
+        final1: {
+            text: "What would be the most important characteristic to look at when classifying a newly discovered organism?",
+            options: [
+                { text: "What color it is", correct: false },
+                { text: "How big it is", correct: false },
+                { text: "How its cells are organized and how it gets energy", correct: true },
+                { text: "Where it was found", correct: false }
+            ],
+            feedback: {
+                correct: "Outstanding! Cell structure and energy source are the most fundamental characteristics for classification.",
+                incorrect: "The most important things are how the cells are built and how the organism gets its energy to live."
+            },
+            track: "advanced",
+            nextQuestion: "complete"
+        },
+        
+        final2: {
+            text: "Which is the best way to group these animals: eagle, robin, penguin, ostrich?",
+            options: [
+                { text: "Animals that fly", correct: false },
+                { text: "Animals with feathers and beaks", correct: true },
+                { text: "Animals that are black and white", correct: false },
+                { text: "Animals that live near water", correct: false }
+            ],
+            feedback: {
+                correct: "Perfect! All of these are birds - they all have feathers and beaks, even if some can't fly.",
+                incorrect: "Think about what they ALL have in common - feathers and beaks! Not all birds can fly."
+            },
+            track: "medium",
+            nextQuestion: "complete"
+        }
+    };
+
+    let currentQuestion = "q1";
+    let questionCount = 1;
+    let score = 0;
+    let track = "entry";
+    let answered = false;
+
+    function showQuestion() {
+        const q = questions[currentQuestion];
+        
+        document.getElementById('questionNumber').textContent = `Question ${questionCount} of 10`;
+        document.getElementById('questionText').textContent = q.text;
+        
+        // Show track indicator
+        const trackIndicator = document.getElementById('trackIndicator');
+        if (q.track === 'basic') {
+            trackIndicator.textContent = 'Basic Track';
+            trackIndicator.className = 'track-indicator track-basic';
+            trackIndicator.classList.remove('hidden');
+        } else if (q.track === 'medium') {
+            trackIndicator.textContent = 'Medium Track';
+            trackIndicator.className = 'track-indicator track-medium';
+            trackIndicator.classList.remove('hidden');
+        } else if (q.track === 'advanced') {
+            trackIndicator.textContent = 'Advanced Track';
+            trackIndicator.className = 'track-indicator track-advanced';
+            trackIndicator.classList.remove('hidden');
+        } else {
+            trackIndicator.classList.add('hidden');
+        }
+        
+        // Create options
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+        
+        q.options.forEach((option, index) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.textContent = option.text;
+            div.onclick = () => selectOption(index);
+            container.appendChild(div);
+        });
+        
+        // Hide feedback and next button
+        document.getElementById('feedback').classList.add('hidden');
+        document.getElementById('nextButton').classList.add('hidden');
+        answered = false;
+        
+        // Update progress
+        updateProgress();
+    }
+
+    function selectOption(index) {
+        if (answered) return;
+        
+        const q = questions[currentQuestion];
+        const options = document.querySelectorAll('.option');
+        const selected = options[index];
+        const isCorrect = q.options[index].correct;
+        
+        // Mark as answered
+        answered = true;
+        
+        // Update score
+        if (isCorrect) score++;
+        
+        // Style the selected option
+        selected.classList.add(isCorrect ? 'correct' : 'incorrect', 'selected');
+        
+        // Show correct answer if wrong
+        if (!isCorrect) {
+            q.options.forEach((option, i) => {
+                if (option.correct) {
+                    options[i].classList.add('correct');
+                }
+            });
+        }
+        
+        // Show feedback
+        const feedback = document.getElementById('feedback');
+        feedback.textContent = isCorrect ? q.feedback.correct : q.feedback.incorrect;
+        feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+        feedback.classList.remove('hidden');
+        
+        // Show next button
+        document.getElementById('nextButton').classList.remove('hidden');
+        document.getElementById('nextButton').onclick = () => nextQuestion(isCorrect);
+    }
+
+    function nextQuestion(wasCorrect) {
+        const q = questions[currentQuestion];
+        
+        // Determine next question
+        if (typeof q.nextQuestion === 'function') {
+            currentQuestion = q.nextQuestion(wasCorrect);
+        } else {
+            currentQuestion = q.nextQuestion;
+        }
+        
+        questionCount++;
+        
+        // Check if quiz is complete
+        if (currentQuestion === "complete" || questionCount > 10) {
+            showResults();
+        } else {
+            showQuestion();
+        }
+    }
+
+    function updateProgress() {
+        const progress = (questionCount - 1) / 10 * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+    }
+
+    function showResults() {
+        document.getElementById('quizContent').classList.add('hidden');
+        document.getElementById('results').classList.remove('hidden');
+        
+        const percentage = Math.round(score / questionCount * 100);
+        document.getElementById('finalScore').textContent = `${score}/${questionCount} (${percentage}%)`;
+        
+        let message = "";
+        if (percentage >= 90) {
+            message = "Outstanding! You have an excellent understanding of classification. You're ready for advanced biology topics!";
+        } else if (percentage >= 80) {
+            message = "Great work! You have a solid grasp of how scientists classify living things. Keep exploring!";
+        } else if (percentage >= 70) {
+            message = "Good job! You understand the basics of classification. Review the concepts and try again to master them!";
+        } else {
+            message = "You're learning! Classification can be tricky. Review the feedback and try the quiz again to improve your understanding.";
+        }
+        
+        document.getElementById('performanceMessage').textContent = message;
+        
+        // Complete progress bar
+        document.getElementById('progressBar').style.width = '100%';
+    }
+
+    function restartQuiz() {
+        currentQuestion = "q1";
+        questionCount = 1;
+        score = 0;
+        track = "entry";
+        answered = false;
+        
+        document.getElementById('results').classList.add('hidden');
+        document.getElementById('quizContent').classList.remove('hidden');
+        document.getElementById('progressBar').style.width = '0%';
+        
+        showQuestion();
+    }
+
+    // Start the quiz
+    showQuestion();
+</script>
+</body> </html>
